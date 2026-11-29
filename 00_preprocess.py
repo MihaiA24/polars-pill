@@ -61,8 +61,13 @@ for color, column_mapping in {
 
 pl.scan_csv("data/2019-Nov.csv", schema=pl_schema).sink_parquet("data/2019-Nov.parquet")
 
-pl.scan_csv("data/2019-Oct.csv", schema=pl_schema).sink_parquet("data/2019-Oct.parquet")
-
-pl.scan_csv("data/2019-Oct.csv", schema=pl_schema).limit(10_000_000).sink_parquet("data/2019-Oct-10M.parquet")
-
-pl.scan_csv("data/2019-Oct.csv", schema=pl_schema).limit(20_000_000).sink_csv("data/2019-Oct-20M.csv")  # For Pandas run
+# Keep both row limits above the shared scan instead of pushing them into separate readers.
+october = pl.scan_csv("data/2019-Oct.csv", schema=pl_schema).cache()
+pl.collect_all(
+    [
+        october.sink_parquet("data/2019-Oct.parquet", lazy=True),
+        october.head(10_000_000).sink_parquet("data/2019-Oct-10M.parquet", lazy=True),
+        october.head(20_000_000).sink_csv("data/2019-Oct-20M.csv", lazy=True),
+    ],
+    engine="streaming",
+)

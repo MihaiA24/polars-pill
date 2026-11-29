@@ -12,6 +12,7 @@ Follow [README.md](README.md#setup) to install dependencies and, optionally, the
   One wheel serves both groups; verify its FFI compatibility on both versions.
 - Download missing datasets with `download_datasets.sh`, then run `00_preprocess.py` for initial preparation.
   Existing prepared Float32 e-commerce Parquet can be reused unchanged.
+  The October e-commerce outputs share one streaming CSV scan.
 
 ## Run benchmarks
 
@@ -171,6 +172,26 @@ or preloaded in-memory tables are included in its timed path:
 .venv/bin/python duckdb_evaluation.py --dataset_type nyc-green --execution_query complex
 .venv/bin/python duckdb_evaluation.py --dataset_type nyc-yellow --execution_query simple
 ```
+
+### Polars streaming join under a memory budget
+
+Use the locked CPU environment to measure an inner join between two generated Parquet inputs.
+About half of the keys match. The script checks the match count and checksum after timing the query.
+
+```shell
+TMPDIR="$PWD" POLARS_MAX_THREADS=2 uv run --locked --no-dev --group cpu_polars \
+  python benchmark_polars_join.py --memory-mb 1
+TMPDIR="$PWD" POLARS_MAX_THREADS=2 uv run --locked --no-dev --group cpu_polars \
+  python benchmark_polars_join.py --memory-mb 128
+```
+
+The default is 500,000 rows per input. Use `--rows` to change the scale. Both commands use
+the streaming engine. The budget is Polars' spill threshold in decimal MB, not an RSS limit.
+Set `TMPDIR` to a disk-backed directory to measure disk spill instead of spilling to a RAM filesystem.
+Each run reports the query time and whether Polars wrote spill files. The timer includes
+Parquet reads, the join, and checksum computation, but not input generation or result validation.
+A mismatch exits nonzero.
+This benchmark does not run in the main matrix or append to `benchmarks.jsonl`.
 
 ## Results and charts
 

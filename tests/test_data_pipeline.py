@@ -131,7 +131,12 @@ class DataPipelineTests(unittest.TestCase):
         parquet = self.root / "data/2019-Oct.parquet"
         self.assertEqual(pl.read_parquet_schema(parquet)["price"], pl.Float32)
         csv = self.root / "data/2019-Oct.csv"
-        for frame in (pl.read_csv(csv, schema=pl_schema), pl.read_parquet(parquet)):
+        for frame in (
+            pl.read_csv(csv, schema=pl_schema),
+            pl.read_parquet(parquet),
+            pl.read_parquet(self.root / "data/2019-Oct-10M.parquet"),
+            pl.read_csv(self.root / "data/2019-Oct-20M.csv", schema=pl_schema),
+        ):
             self.assertEqual(frame["price"].to_list(), [500.0, 500.0, 500.0, 500.010009765625])
             self.assertEqual(frame.filter(pl.col("price") > 500)["product_id"].to_list(), [4])
         pandas = pd.read_csv(csv, engine="pyarrow", dtype=pd_schema)
