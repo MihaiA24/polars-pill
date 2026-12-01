@@ -1,9 +1,5 @@
-from typing import Literal
-
 import polars as pl
-from pyspark.sql.types import StructType, StringType, StructField, IntegerType, LongType, DoubleType
 
-# NOTE: Intentionally read event_time as String to convert to Timestamp
 pd_schema = {
     "event_time": "str",
     "event_type": "str",
@@ -11,7 +7,7 @@ pd_schema = {
     "category_id": "int64",
     "category_code": "str",
     "brand": "str",
-    "price": "float64",
+    "price": "float32",
     "user_id": "int32",
     "user_session": "str",
 }
@@ -30,19 +26,11 @@ pl_schema = {
 
 zone_schema = {"LocationID": pl.Int32, "Borough": pl.String, "Zone": pl.String, "service_zone": pl.String}
 
-spark_schema = StructType(
-    [
-        StructField("event_time", StringType(), nullable=False),
-        StructField("event_type", StringType(), nullable=False),
-        StructField("product_id", IntegerType(), nullable=False),
-        StructField("category_id", LongType(), nullable=False),
-        StructField("category_code", StringType(), nullable=False),
-        StructField("brand", StringType(), nullable=True),
-        StructField("price", DoubleType(), nullable=False),
-        StructField("user_id", IntegerType(), nullable=False),
-        StructField("user_session", StringType(), nullable=False),
-    ]
-)
+spark_schema = """
+event_time STRING NOT NULL, event_type STRING NOT NULL, product_id INT NOT NULL,
+category_id BIGINT NOT NULL, category_code STRING NOT NULL, brand STRING,
+price FLOAT NOT NULL, user_id INT NOT NULL, user_session STRING NOT NULL
+"""
 
 default_schema = {
     "VendorID": pl.Int16,
@@ -65,17 +53,3 @@ default_schema = {
     "congestion_surcharge": pl.Float32,
     "airport_fee": pl.Float32,
 }
-
-
-def generate_polars_cast(parquet_schema: dict) -> list[pl.Expr]:
-    distinct_fields = {}
-    for key, value in parquet_schema.items():
-        if key == "Airport_fee":
-            key = "airport_fee"
-        if value != default_schema[key]:
-            distinct_fields[key] = default_schema[key]
-
-    parse_list = []
-    for key, value in distinct_fields.items():
-        parse_list.append(pl.col(key).cast(value))
-    return parse_list
