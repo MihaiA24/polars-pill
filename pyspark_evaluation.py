@@ -10,7 +10,6 @@ from utils import PROCESS_STARTED, add_benchmark_arguments, run_benchmark, save_
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import avg, col, count, lit, median, sum
-from pyspark.sql.types import TimestampType
 
 from schemas import spark_schema
 
@@ -35,12 +34,7 @@ def ecommerce_execution(file_type: Literal["csv", "parquet"], file_path: str) ->
             df = spark.read.parquet(file_path)
         else:
             df = spark.read.option("header", "true").schema(spark_schema).csv(file_path)
-        df = (
-            df.withColumn("event_time", col("event_time").cast(TimestampType()))
-            .groupBy("product_id")
-            .agg(median("price").alias("sum_price"))
-            .filter(col("sum_price") > 500)
-        )
+        df = df.groupBy("product_id").agg(median("price").alias("sum_price")).filter(col("sum_price") > 500)
 
         # ponytail: one writer for the small aggregate; retain partitions if result cardinality grows.
         df.coalesce(1).write.mode("overwrite").option("compression", "snappy").parquet("data/out/pyspark_ecommerce")

@@ -37,16 +37,10 @@ def ecommerce_execution(
     try:
         start_time = perf_counter()
         source = "read_parquet($1)" if file_type == "parquet" else ECOMMERCE_CSV_SOURCE
-        # The unused timestamp expression may be pruned, just as in the other lazy engines.
         query = f"""
             COPY (
-                WITH events AS (
-                    SELECT product_id, price,
-                        strptime(event_time, '%Y-%m-%d %H:%M:%S %Z') AS event_time
-                    FROM {source}
-                )
                 SELECT product_id, median(price) AS sum_price
-                FROM events
+                FROM {source}
                 GROUP BY product_id
                 HAVING sum_price > 500
             ) TO $2 (FORMAT PARQUET, COMPRESSION SNAPPY)

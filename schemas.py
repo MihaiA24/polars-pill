@@ -1,7 +1,5 @@
 import polars as pl
-from pyspark.sql.types import FloatType, IntegerType, LongType, StringType, StructField, StructType
 
-# NOTE: Intentionally read event_time as String to convert to Timestamp
 pd_schema = {
     "event_time": "str",
     "event_type": "str",
@@ -28,19 +26,11 @@ pl_schema = {
 
 zone_schema = {"LocationID": pl.Int32, "Borough": pl.String, "Zone": pl.String, "service_zone": pl.String}
 
-spark_schema = StructType(
-    [
-        StructField("event_time", StringType(), nullable=False),
-        StructField("event_type", StringType(), nullable=False),
-        StructField("product_id", IntegerType(), nullable=False),
-        StructField("category_id", LongType(), nullable=False),
-        StructField("category_code", StringType(), nullable=False),
-        StructField("brand", StringType(), nullable=True),
-        StructField("price", FloatType(), nullable=False),
-        StructField("user_id", IntegerType(), nullable=False),
-        StructField("user_session", StringType(), nullable=False),
-    ]
-)
+spark_schema = """
+event_time STRING NOT NULL, event_type STRING NOT NULL, product_id INT NOT NULL,
+category_id BIGINT NOT NULL, category_code STRING NOT NULL, brand STRING,
+price FLOAT NOT NULL, user_id INT NOT NULL, user_session STRING NOT NULL
+"""
 
 default_schema = {
     "VendorID": pl.Int16,

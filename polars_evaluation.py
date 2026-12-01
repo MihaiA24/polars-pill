@@ -25,21 +25,19 @@ def ecommerce_execution(
         raise ValueError("Eager mode requires the in-memory engine")
     duration = error = None
     try:
+        columns = ["product_id", "price"]
         start_time = perf_counter()
         if file_type == "parquet":
-            df = pl.read_parquet(file_path) if mode == "eager" else pl.scan_parquet(file_path)
+            df = pl.read_parquet(file_path, columns=columns) if mode == "eager" else pl.scan_parquet(file_path)
         else:
             df = (
-                pl.read_csv(file_path, schema=pl_schema)
+                pl.read_csv(file_path, columns=columns, schema=pl_schema)
                 if mode == "eager"
                 else pl.scan_csv(file_path, schema=pl_schema)
             )
 
         df = (
-            df.with_columns(pl.col("event_time").str.to_datetime(format="%Y-%m-%d %H:%M:%S %Z"))
-            .group_by("product_id")
-            .agg(pl.col("price").median().alias("sum_price"))
-            .filter(pl.col("sum_price") > 500)
+            df.group_by("product_id").agg(pl.col("price").median().alias("sum_price")).filter(pl.col("sum_price") > 500)
         )
         if mode == "eager":
             # Eager operations always use the in-memory engine.

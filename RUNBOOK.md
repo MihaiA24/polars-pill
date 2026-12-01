@@ -99,6 +99,10 @@ without CPU baselines; use `--device all` for same-suite CPU/GPU comparisons.
 - Compare CPU 1.44.2 against GPU 1.44.2 to isolate GPU acceleration, and CPU 1.44.2 against
   CPU 2.2.0 to measure the version change. CPU 2.2.0 versus GPU 1.44.2 changes both variables.
   Apply workload changes consistently across libraries.
+- E-commerce groups by `product_id`, computes median `price` and retains medians above 500.
+  Eager Polars and pandas read only `product_id` and `price`. Collect fresh suites rather
+  than comparing with older e-commerce timings that included unused column reads or
+  timestamp conversions.
 
 Individual runs:
 
