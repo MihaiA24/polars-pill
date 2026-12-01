@@ -350,6 +350,8 @@ exclusion, timestamp boundaries, null-tip means, and null/unknown pickup groups 
 Additional regressions cover incorrect results, exact numeric keys, extension-independent input
 formats, validation/timer isolation, selector behavior, process-tree sampling and report trust gates.
 Root and plugin checks use the same pinned Ruff version.
+Root Ruff checks discover Python files automatically, including validation and profiling modules.
+Notebook cells are excluded; `polars_sha/` remains covered by the separate plugin checks.
 CI also checks the report interaction script's syntax with Node.
 
 The [plugin workflow](.github/workflows/plugin_checks.yml) runs read-only formatting/lint/type

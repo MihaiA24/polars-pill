@@ -309,30 +309,14 @@ def _validation_summary(attempts):
     }
 
 
-def _profile_mode(attempt):
-    profile = attempt.get("memory_profile")
-    if profile is None:
-        return False
-    return profile.get("enabled") if isinstance(profile, dict) and type(profile.get("enabled")) is bool else None
-
-
 def _memory_summary(attempts):
-    modes = {_profile_mode(attempt) for attempt in attempts}
-    profiles = [attempt.get("memory_profile") for attempt in attempts]
-    profiles = [profile if isinstance(profile, dict) else {} for profile in profiles]
+    profiles = [attempt.get("memory_profile") or {"enabled": False} for attempt in attempts]
+    modes = {profile["enabled"] for profile in profiles}
     summary = {"enabled": next(iter(modes)) if len(modes) == 1 else None}
     for field in ("peak_rss_bytes", "peak_gpu_memory_bytes"):
-        values = [
-            profile[field]
-            for profile in profiles
-            if profile.get("enabled") is True and type(profile.get(field)) is int and profile[field] >= 0
-        ]
+        values = [profile[field] for profile in profiles if profile["enabled"] and profile.get(field) is not None]
         summary[field] = max(values) if values else None
-    summary["errors"] = list(
-        dict.fromkeys(
-            error for profile in profiles for error in (profile.get("errors") or []) if isinstance(error, str)
-        )
-    )
+    summary["errors"] = list(dict.fromkeys(error for profile in profiles for error in profile.get("errors", [])))
     return summary
 
 
@@ -368,12 +352,7 @@ def _memory_text(row, field):
         return "Unavailable: inconsistent / unknown profiling mode"
     peak = profile[field]
     text = f"{peak / 1024**2:.4g} MiB ({peak:,} bytes)" if peak is not None else "Unavailable"
-    missing = sum(
-        not isinstance(attempt.get("memory_profile"), dict)
-        or type(attempt["memory_profile"].get(field)) is not int
-        or attempt["memory_profile"][field] < 0
-        for attempt in row["_records"]
-    )
+    missing = sum((attempt.get("memory_profile") or {}).get(field) is None for attempt in row["_records"])
     if peak is not None and missing:
         text += f"; unavailable for {missing}/{len(row['_records'])} attempts"
     if profile["errors"]:
@@ -526,7 +505,7 @@ def _plot_runs(runs, colors, metric="duration_seconds"):
 
 
 def render_report(records):
-    """Render independent suite/workload/phase sections with precomputed comparisons."""
+    """Render loader-validated records as independent suite/workload/phase sections."""
     workloads = defaultdict(list)
     for index, record in enumerate(_summarize_runs(records)):
         record["_result_id"] = f"result-{index}"

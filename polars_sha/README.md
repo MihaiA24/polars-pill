@@ -20,9 +20,9 @@ make test
 make build-wheel   # writes target/wheels/
 ```
 
-Both environment targets install development tools from `requirements.txt`; `make venv-uv`
-does not use `uv sync`. The wheel's only runtime dependency is Polars. Python 3.10 remains
-supported with Polars 1.x; Polars 2.1 requires Python 3.11+.
+Both environment targets install development tools from `requirements.txt`, not a plugin `uv.lock`.
+`make venv-uv` uses `uv pip`, not `uv sync`. The wheel's only runtime dependency is Polars.
+Python 3.10 remains supported with Polars 1.x; Polars 2.1 requires Python 3.11+.
 
 The stable Rust toolchain installs rustfmt and Clippy automatically. `make pre-commit` does
 not rewrite files; use `make format` to apply formatting and Ruff fixes deliberately.
