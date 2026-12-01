@@ -22,7 +22,7 @@ dev = [
     "notebook>=7.4.3",
 ]
 cpu_polars = [
-    "polars[iceberg]==2.1.0"
+    "polars[iceberg]==2.2.0"
 ]
 
 gpu_polars = [

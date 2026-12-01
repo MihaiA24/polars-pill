@@ -9,7 +9,7 @@ Install [uv](https://docs.astral.sh/uv/).
 Choose one environment; syncing a group replaces the other:
 
 ```shell
-uv sync --locked --group cpu_polars             # Polars 2.1.0, native Iceberg planner, dev tools
+uv sync --locked --group cpu_polars             # Polars 2.2.0, native Iceberg planner, dev tools
 uv sync --locked --group gpu_polars             # Polars 1.44.2, RAPIDS 26.10.2, dev tools
 uv sync --locked --group cpu_polars --no-dev    # CPU benchmark dependencies only
 uv sync --locked --group gpu_polars --no-dev    # GPU benchmark dependencies only

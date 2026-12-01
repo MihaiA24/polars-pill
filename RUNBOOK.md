@@ -5,7 +5,7 @@
 Follow [README.md](README.md#setup) to install dependencies and, optionally, the local plugin.
 
 - Python 3.12; Java 17 or 21 for Spark; Rust is needed only to build the optional plugin.
-- CPU: Polars 2.1.0 with native Iceberg planning. GPU: Polars 1.44.2 / cudf-polars 26.10.2.
+- CPU: Polars 2.2.0 with native Iceberg planning. GPU: Polars 1.44.2 / cudf-polars 26.10.2.
   [RAPIDS requires Polars <1.45](https://pypi.org/pypi/cudf-polars-cu12/26.10.2/json); do not force it onto Polars 2.
 - Both groups use DuckDB 2.0.0, pandas 3.1.1, PyArrow 26.0.1 and PySpark 4.3.0. Syncing one group replaces the other.
 - The plugin notebook needs an explicit wheel install after syncing; benchmarks do not use it.
@@ -20,7 +20,7 @@ Follow [README.md](README.md#setup) to install dependencies and, optionally, the
 python3 run_benchmark.py
 ```
 
-The runner uses locked dependencies, runs CPU comparisons on Polars 2.1.0, switches to
+The runner uses locked dependencies, runs CPU comparisons on Polars 2.2.0, switches to
 the GPU environment, then repeats e-commerce and NYC CPU baselines on Polars 1.44.2 and
 runs GPU cases before generating `BENCHMARKS.html`. Setup failures abort immediately. Failed benchmark cases
 do not stop later cases or report generation, but the runner exits 1 if any case failed.
@@ -97,7 +97,7 @@ without CPU baselines; use `--device all` for same-suite CPU/GPU comparisons.
 - Native aggregate precision is retained: Float32 inputs do not imply identical accumulator
   or output types. The recorded output schema exposes those differences.
 - Compare CPU 1.44.2 against GPU 1.44.2 to isolate GPU acceleration, and CPU 1.44.2 against
-  CPU 2.1.0 to measure the version change. CPU 2.1.0 versus GPU 1.44.2 changes both variables.
+  CPU 2.2.0 to measure the version change. CPU 2.2.0 versus GPU 1.44.2 changes both variables.
   Apply workload changes consistently across libraries.
 
 Individual runs:
@@ -112,7 +112,7 @@ Individual runs:
 ### Filtered pickup aggregates
 
 The matrix now includes `--execution_query filtered` for both NYC datasets in Polars CPU
-2.1.0, same-version CPU 1.44.2/GPU comparisons, DuckDB and Spark. Existing `simple` and
+2.2.0, same-version CPU 1.44.2/GPU comparisons, DuckDB and Spark. Existing `simple` and
 `complex` workloads are unchanged.
 
 This query keeps trips with `trip_distance > 0 AND fare_amount > 0`, groups by `PULocationID`,
@@ -336,7 +336,7 @@ BENCHMARK_TEST_GPU=1 .venv/bin/python -m unittest discover -s tests -p test_date
 
 The [benchmark CI workflow](.github/workflows/benchmark_checks.yml) uses Python 3.12, the
 CPU group and lightweight `checks` dependencies (Matplotlib/Ruff, without notebooks).
-Both Polars 2.1.0 and GPU-compatible 1.44.2 run the complete CPU fixture suite without CUDA.
+Both Polars 2.2.0 and GPU-compatible 1.44.2 run the complete CPU fixture suite without CUDA.
 Each job installs `uv.lock` with `--locked`, then selects its exact Polars runtime while
 leaving the other locked dependencies unchanged. The optional plugin is installed separately.
 DuckDB CLI fixtures cover Float32-sensitive medians, join filtering/multiplicity, null-first
@@ -355,10 +355,10 @@ and build wheels for local demos. CI does not publish to PyPI or upload release 
 tag pushes do not trigger the plugin workflow. Actions are SHA-pinned to verified releases,
 and stale PR runs are cancelled. Hosted CI does not run full-data or GPU performance benchmarks.
 
-Check the rebuilt plugin on both supported Polars versions (replace `2.1.0` with `1.44.2`):
+Check the rebuilt plugin on both supported Polars versions (replace `2.2.0` with `1.44.2`):
 
 ```shell
-uv run --no-project --python .venv/bin/python --with pytest --with polars==2.1.0 \
+uv run --no-project --python .venv/bin/python --with pytest --with polars==2.2.0 \
   --with ./polars_sha/target/wheels/polars_sha-0.1.0-cp39-abi3-manylinux_2_34_x86_64.whl \
   python -I -m pytest polars_sha/tests -q
 ```

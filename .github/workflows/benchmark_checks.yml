@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        polars-version: ['2.1.0', '1.44.2']
+        polars-version: ['2.2.0', '1.44.2']
     env:
       POLARS_MAX_THREADS: '2'
       OMP_NUM_THREADS: '2'
